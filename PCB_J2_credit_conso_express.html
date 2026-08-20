@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crédit conso express — Pratique commerciale bancaire J2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Karla:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#16243B; --blue:#1F4E79; --blue-l:#2E75B6; --gold:#B08D57;
+  --cream:#F5F2EB; --line:#e3ddd0; --muted:#6b6357;
+  --ok:#2F7A4F; --ko:#B23B3B; --amber:#B5852A;
+  --ok-bg:#eef6f0; --ko-bg:#fbf0f0; --amber-bg:#fdf6e6;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);font-family:'Karla',system-ui,sans-serif;color:#22282f;
+     -webkit-user-select:none;-moz-user-select:none;user-select:none}
+.wrap{max-width:920px;margin:0 auto;padding:22px 16px 60px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 14px rgba(22,36,59,.06)}
+header.top{background:var(--navy);border-radius:14px 14px 0 0;padding:18px 26px}
+header.top .tag{color:var(--gold);font-size:11.5px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase}
+header.top .tag span{opacity:.55}
+header.top h1{font-family:'Fraunces',Georgia,serif;color:#fff;margin:8px 0 4px;font-size:27px;font-weight:600}
+header.top p.sub{color:#c7d3e4;margin:0;font-size:14px}
+.body{padding:22px 26px 28px}
+.consigne{background:#fbf7ef;border-left:4px solid var(--gold);border-radius:0 9px 9px 0;padding:13px 17px;font-size:14px;line-height:1.6;margin-bottom:20px}
+.consigne b{color:var(--navy)}
+.bar{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.track{flex:1;height:9px;background:#e7e2d8;border-radius:6px;overflow:hidden}
+.fill{height:100%;width:0;background:var(--blue-l);transition:width .3s}
+.pill{background:var(--navy);color:#fff;border-radius:20px;padding:5px 14px;font-size:13px;font-weight:700;white-space:nowrap}
+.theme-h{font-family:'Fraunces',Georgia,serif;color:var(--blue);font-size:18px;font-weight:600;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.q{border:1px solid var(--line);border-radius:11px;padding:15px 17px;margin-bottom:13px;background:#fff}
+.q .num{display:inline-block;background:var(--blue);color:#fff;border-radius:6px;font-size:11.5px;font-weight:700;padding:2px 8px;margin-right:9px}
+.q .tag{display:inline-block;background:#eef2f7;color:var(--blue);border-radius:20px;font-size:10.5px;font-weight:700;padding:3px 10px;letter-spacing:.4px}
+.q .ask{margin:11px 0 12px;font-size:15px;line-height:1.55;font-weight:500}
+select{width:100%;padding:11px 13px;font-family:'Karla',sans-serif;font-size:14.5px;border:1.5px solid var(--line);
+       border-radius:9px;background:#fdfcf9;color:#22282f;cursor:pointer}
+select:focus{outline:none;border-color:var(--blue-l)}
+select:disabled{cursor:default;opacity:1}
+select.good{border-color:var(--ok);background:var(--ok-bg);color:var(--ok);font-weight:700}
+select.bad{border-color:var(--ko);background:var(--ko-bg);color:var(--ko);font-weight:700}
+.fb{margin-top:11px;border-radius:9px;padding:12px 15px;font-size:13.5px;line-height:1.6;display:none}
+.fb.good{background:var(--ok-bg);border-left:4px solid var(--ok)}
+.fb.bad{background:var(--ko-bg);border-left:4px solid var(--ko)}
+.fb .verdict{font-weight:700;display:block;margin-bottom:5px}
+.fb .ref{display:block;margin-top:7px;color:var(--gold);font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:.5px}
+.actions{margin-top:26px;text-align:center}
+button.main{background:var(--navy);color:#fff;border:none;border-radius:10px;padding:14px 34px;font-family:'Karla',sans-serif;
+            font-size:15.5px;font-weight:700;cursor:pointer;transition:.2s}
+button.main:hover:not(:disabled){background:var(--blue)}
+button.main:disabled{background:#c8c2b6;cursor:not-allowed}
+button.ghost{background:transparent;color:var(--blue);border:1.5px solid var(--blue);border-radius:10px;padding:11px 26px;
+             font-family:'Karla',sans-serif;font-size:14px;font-weight:700;cursor:pointer;margin-top:16px}
+button.ghost:hover{background:#eef2f7}
+.hint{font-size:12.5px;color:var(--muted);margin-top:10px}
+#result{display:none;margin-top:30px;padding-top:26px;border-top:2px solid var(--line);text-align:center}
+.circle{width:132px;height:132px;border-radius:50%;margin:0 auto 16px;display:flex;flex-direction:column;
+        align-items:center;justify-content:center;color:#fff}
+.circle .n{font-family:'Fraunces',Georgia,serif;font-size:33px;font-weight:700;line-height:1}
+.circle .p{font-size:12.5px;opacity:.9;margin-top:3px}
+#rtitle{font-family:'Fraunces',Georgia,serif;font-size:22px;font-weight:600;color:var(--navy);margin:0 0 8px}
+#rmsg{font-size:14.5px;color:var(--muted);max-width:600px;margin:0 auto;line-height:1.6}
+.themes{margin:26px auto 0;max-width:620px;text-align:left}
+.themes h3{font-family:'Fraunces',Georgia,serif;font-size:16px;color:var(--navy);margin:0 0 11px;text-align:center}
+.trow{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border:1px solid var(--line);
+      border-radius:9px;margin-bottom:7px;background:#fff;font-size:13.5px}
+.trow .sc{font-weight:700;color:var(--blue)}
+footer{text-align:center;font-size:11.5px;color:var(--muted);padding:20px 0 0}
+@media(max-width:600px){.body{padding:18px 15px 22px}header.top{padding:16px 15px}header.top h1{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="card">
+  <header class="top">
+    <div class="tag">TMK Performances · Pratique commerciale bancaire <span>/</span> Journée 2</div>
+    <h1>Crédit conso express</h1>
+    <p class="sub">12 questions · réactivation avant les cas · exercice individuel</p>
+  </header>
+  <div class="body">
+    <div class="consigne">
+      <b>🎯 Avant d'entrer dans les cas :</b> sur le crédit, une erreur de délai ou de seuil se paie cher. Une seule réponse par question.
+      <b>Une fois l'exercice validé, vos réponses sont figées</b> — prenez le temps de choisir avant de valider.
+      Vous pourrez refaire l'exercice entièrement si vous le souhaitez.
+    </div>
+
+    <div class="bar">
+      <div class="track"><div class="fill" id="fill"></div></div>
+      <div class="pill" id="pill">0 / 12</div>
+    </div>
+
+    <div id="quiz"></div>
+
+    <div class="actions">
+      <button class="main" id="btn" disabled>Valider l'exercice</button>
+      <div class="hint" id="hint">Répondez aux 12 questions pour pouvoir valider.</div>
+    </div>
+
+    <div id="result">
+      <div class="circle" id="circle"><div class="n" id="rn">0/12</div><div class="p" id="rp">0 %</div></div>
+      <h2 id="rtitle"></h2>
+      <p id="rmsg"></p>
+      <div class="themes">
+        <h3>Votre bilan par thème</h3>
+        <div id="tlist"></div>
+      </div>
+      <button class="ghost" id="again">Refaire l'exercice</button>
+    </div>
+  </div>
+ </div>
+ <footer>TMK Performances · Support pédagogique · Document interne</footer>
+</div>
+
+<script>
+["copy","cut","paste","contextmenu","dragstart"].forEach(function(e){
+  document.addEventListener(e,function(ev){ev.preventDefault();},{capture:true});
+});
+
+var THEMES = {
+  A:{label:"Le champ et les produits"},
+  B:{label:"L'information et les délais"},
+  C:{label:"Les obligations du prêteur"},
+  D:{label:"Solvabilité et décision"}
+};
+var ORDER = ["A","B","C","D"];
+
+var QUESTIONS = [
+{th:"A", ask:"Le crédit à la consommation, au sens du code de la consommation, couvre les crédits :",
+ options:["De 200 € à 75 000 €, pour une durée supérieure à trois mois",
+          "De 500 € à 50 000 €, quelle que soit la durée",
+          "De tout montant, dès lors que l'emprunteur est un particulier",
+          "De 200 € à 75 000 €, pour une durée supérieure à un an"],
+ correct:0,
+ expl:"Deux conditions cumulatives : le montant, compris entre 200 € et 75 000 €, et la durée, supérieure à trois mois. Un découvert remboursable en moins d'un mois n'entre donc pas dans ce champ.",
+ ref:"Champ d'application du crédit à la consommation"},
+
+{th:"A", ask:"Ce qui caractérise juridiquement le crédit affecté, c'est :",
+ options:["Un taux systématiquement plus bas que le prêt personnel",
+          "L'interdépendance entre le contrat de vente et le contrat de crédit",
+          "Le versement des fonds directement sur le compte de l'emprunteur",
+          "L'absence de délai de rétractation"],
+ correct:1,
+ expl:"Les deux contrats sont liés : si le crédit n'est pas obtenu, la vente est résolue de plein droit, et l'obligation de l'emprunteur ne prend effet qu'à la livraison. C'est une protection réelle pour le client, et c'est l'argument à lui donner.",
+ ref:"Crédit affecté — interdépendance"},
+
+{th:"A", ask:"Pour un crédit renouvelable, la durée maximale de remboursement est de :",
+ options:["24 mois quel que soit le montant",
+          "36 mois jusqu'à 3 000 €, 60 mois au-delà",
+          "60 mois jusqu'à 3 000 €, 84 mois au-delà",
+          "Il n'existe aucune durée maximale"],
+ correct:1,
+ expl:"Cette durée maximale de remboursement est l'un des garde-fous posés pour éviter les réserves d'argent qui ne se remboursent jamais. Le contrat est par ailleurs reconduit chaque année et le client reçoit une information mensuelle.",
+ ref:"Encadrement du crédit renouvelable"},
+
+{th:"B", ask:"Le délai de rétractation de l'emprunteur est de :",
+ options:["7 jours calendaires","10 jours ouvrés",
+          "14 jours calendaires à compter de l'acceptation de l'offre",
+          "30 jours calendaires"],
+ correct:2,
+ expl:"Quatorze jours calendaires, à compter de l'acceptation. À ne pas confondre avec le délai de réflexion de dix jours, qui relève du crédit immobilier et n'existe pas ici.",
+ ref:"Droit de rétractation"},
+
+{th:"B", ask:"L'offre de contrat de crédit doit être maintenue par le prêteur pendant :",
+ options:["7 jours","15 jours au minimum","30 jours","Le temps qu'il souhaite, il n'y a pas de règle"],
+ correct:1,
+ expl:"Quinze jours au minimum à compter de son émission. C'est un argument à donner au client qui veut comparer : il a le temps, et vous le lui dites vous-même.",
+ ref:"Maintien de l'offre"},
+
+{th:"B", ask:"Le versement des fonds à l'emprunteur intervient :",
+ options:["Immédiatement après l'acceptation",
+          "À l'expiration d'un délai de sept jours après l'acceptation",
+          "À l'expiration du délai de rétractation de quatorze jours",
+          "À la date choisie librement par le prêteur"],
+ correct:1,
+ expl:"Le prêteur ne peut verser les fonds avant l'expiration d'un délai de sept jours suivant l'acceptation. Pour un crédit affecté, la livraison du bien peut intervenir plus tôt si le client en fait la demande expresse.",
+ ref:"Versement des fonds"},
+
+{th:"B", ask:"Un client rembourse par anticipation 6 000 € sur son prêt personnel, sans autre remboursement anticipé dans l'année. L'indemnité due est :",
+ options:["1 % du capital remboursé","0,5 % du capital remboursé",
+          "Aucune indemnité","Trois mois d'intérêts"],
+ correct:2,
+ expl:"Aucune indemnité n'est due lorsque le montant remboursé par anticipation sur douze mois ne dépasse pas 10 000 €. Au-delà, l'indemnité est plafonnée à 1 % du capital remboursé, ramenée à 0,5 % s'il reste moins d'un an à courir.",
+ ref:"Remboursement anticipé"},
+
+{th:"C", ask:"Le devoir de mise en garde s'impose au prêteur :",
+ options:["Envers tous les emprunteurs, systématiquement",
+          "Envers l'emprunteur non averti, lorsque le crédit fait peser un risque d'endettement excessif",
+          "Uniquement lorsque l'emprunteur est inscrit au FICP",
+          "Uniquement pour les crédits supérieurs à 20 000 €"],
+ correct:1,
+ expl:"Deux conditions : un emprunteur non averti, et un risque d'endettement excessif au regard de sa situation. Et une exigence pratique : la mise en garde ne se prouve que si elle est tracée dans le dossier.",
+ ref:"Devoir de mise en garde"},
+
+{th:"C", ask:"La consultation du fichier national des incidents de remboursement des crédits aux particuliers est :",
+ options:["Facultative, à l'appréciation du conseiller",
+          "Obligatoire avant la décision d'octroi",
+          "Obligatoire uniquement en cas de doute sur le client",
+          "Réservée aux crédits immobiliers"],
+ correct:1,
+ expl:"La consultation est obligatoire avant toute décision d'octroi, et elle fait partie de l'évaluation de la solvabilité. Un client fidèle depuis dix ans n'en dispense pas — c'est d'ailleurs l'objection n° 4 du cas 8.",
+ ref:"Consultation du FICP"},
+
+{th:"C", ask:"Le taux annuel effectif global se distingue du taux débiteur en ce qu'il :",
+ options:["Est toujours inférieur au taux débiteur",
+          "Intègre l'ensemble des frais obligatoires liés à l'octroi du crédit",
+          "Ne s'applique qu'aux crédits affectés",
+          "Est fixé chaque mois par la Banque de France"],
+ correct:1,
+ expl:"Le TAEG intègre les intérêts et tous les frais obligatoires. C'est le seul taux comparable d'un établissement à l'autre — et c'est précisément ce qu'il faut opposer au client qui a vu « 2,9 % » sur un comparateur.",
+ ref:"TAEG et taux débiteur"},
+
+{th:"D", ask:"Un foyer de quatre personnes présente 34 % d'endettement après crédit et 400 € de reste à vivre par personne. Que faites-vous ?",
+ options:["Vous montez le dossier : le taux est sous le seuil de 35 %",
+          "Vous ne montez pas le dossier en l'état : le reste à vivre est insuffisant",
+          "Vous montez le dossier en augmentant la durée",
+          "Vous proposez un crédit renouvelable à la place"],
+ correct:1,
+ expl:"Les deux critères doivent être remplis, pas un seul. Un taux d'endettement conforme avec un reste à vivre insuffisant reste un dossier à ne pas monter : c'est exactement la situation que l'atelier de cet après-midi vous fera rencontrer.",
+ ref:"Endettement et reste à vivre"},
+
+{th:"D", ask:"L'assurance emprunteur proposée avec un crédit à la consommation est :",
+ options:["Obligatoire dès que le montant dépasse 10 000 €",
+          "Facultative, et son refus ne peut conditionner l'octroi du crédit",
+          "Obligatoire pour tout emprunteur seul",
+          "Facultative, mais elle autorise le prêteur à majorer le taux en cas de refus"],
+ correct:1,
+ expl:"Elle est facultative, et le refus du client ne peut ni empêcher l'octroi ni modifier le taux. Cela ne dispense pas d'expliquer une fois, clairement, ce que la garantie couvre — puis de tracer le refus.",
+ ref:"Assurance facultative"}
+];
+
+var TOTAL = QUESTIONS.length;
+var answers = {}, validated = false;
+
+function build(){
+  var host = document.getElementById("quiz");
+  host.innerHTML = "";
+  ORDER.forEach(function(th){
+    var qs = QUESTIONS.map(function(q,i){return {q:q,i:i};}).filter(function(o){return o.q.th===th;});
+    if(!qs.length) return;
+    var h = document.createElement("div");
+    h.className = "theme-h";
+    h.textContent = THEMES[th].label;
+    host.appendChild(h);
+    qs.forEach(function(o){
+      var q = o.q, i = o.i;
+      var d = document.createElement("div");
+      d.className = "q";
+      var opts = '<option value="">— Choisissez une réponse —</option>';
+      q.options.forEach(function(t,k){ opts += '<option value="'+k+'">'+t+'</option>'; });
+      d.innerHTML =
+        '<div><span class="num">Q'+(i+1)+'</span><span class="tag">'+THEMES[th].label+'</span></div>'+
+        '<div class="ask">'+q.ask+'</div>'+
+        '<select id="s'+i+'" data-i="'+i+'">'+opts+'</select>'+
+        '<div class="fb" id="f'+i+'"></div>';
+      host.appendChild(d);
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("select"), function(sel){
+    sel.addEventListener("change", function(){
+      if(validated) return;
+      var i = parseInt(sel.getAttribute("data-i"),10);
+      if(sel.value === "") delete answers[i]; else answers[i] = parseInt(sel.value,10);
+      refresh();
+    });
+  });
+}
+
+function refresh(){
+  var n = Object.keys(answers).length;
+  document.getElementById("fill").style.width = (n/TOTAL*100)+"%";
+  document.getElementById("pill").textContent = n+" / "+TOTAL;
+  var btn = document.getElementById("btn");
+  btn.disabled = (n < TOTAL) || validated;
+  document.getElementById("hint").textContent = validated
+    ? "Vos réponses sont figées. Vous pouvez refaire l'exercice depuis le début."
+    : (n < TOTAL ? "Répondez aux "+TOTAL+" questions pour pouvoir valider." : "Attention : la validation fige définitivement vos réponses.");
+}
+
+function validate(){
+  if(validated) return;
+  validated = true;
+  var score = 0, byTheme = {};
+  ORDER.forEach(function(t){ byTheme[t] = {ok:0,n:0}; });
+
+  QUESTIONS.forEach(function(q,i){
+    var sel = document.getElementById("s"+i);
+    var fb  = document.getElementById("f"+i);
+    var good = (answers[i] === q.correct);
+    byTheme[q.th].n++;
+    if(good){ score++; byTheme[q.th].ok++; }
+    sel.disabled = true;
+    sel.className = good ? "good" : "bad";
+    fb.className = "fb " + (good ? "good" : "bad");
+    fb.style.display = "block";
+    fb.innerHTML =
+      '<span class="verdict">'+(good ? "✓ Bonne réponse" : "✗ Réponse attendue : "+q.options[q.correct])+'</span>'+
+      q.expl + '<span class="ref">'+q.ref+'</span>';
+  });
+
+  var pct = Math.round(score/TOTAL*100);
+  var cfg;
+  if(pct >= 90) cfg = ["#2F7A4F","Excellent","Le cadre du crédit est maîtrisé. Vous pouvez entrer dans les cas sans réserve."];
+  else if(pct >= 70) cfg = ["#1F4E79","Validé","L'essentiel est acquis. Repérez dans les corrections les délais qui vous ont manqué : ce sont eux qui reviendront."];
+  else if(pct >= 50) cfg = ["#B5852A","À consolider","Plusieurs repères sont encore flous. Lisez chaque correction : ces notions sont utilisées dans les quatre cas de la journée."];
+  else cfg = ["#B23B3B","À retravailler","Reprenez les corrections une par une, puis votre support IOBSP J3. Signalez-le à votre formateur avant le premier cas."];
+
+  var c = document.getElementById("circle");
+  c.style.background = cfg[0];
+  document.getElementById("rn").textContent = score+"/"+TOTAL;
+  document.getElementById("rp").textContent = pct+" %";
+  document.getElementById("rtitle").textContent = cfg[1];
+  document.getElementById("rmsg").textContent = cfg[2];
+
+  var tl = document.getElementById("tlist");
+  tl.innerHTML = "";
+  ORDER.forEach(function(t){
+    if(!byTheme[t].n) return;
+    var d = document.createElement("div");
+    d.className = "trow";
+    d.innerHTML = '<span>'+THEMES[t].label+'</span><span class="sc">'+byTheme[t].ok+' / '+byTheme[t].n+'</span>';
+    tl.appendChild(d);
+  });
+
+  document.getElementById("btn").textContent = "Exercice validé";
+  document.getElementById("btn").disabled = true;
+  document.getElementById("result").style.display = "block";
+  refresh();
+  document.getElementById("result").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+function reset(){
+  answers = {}; validated = false;
+  document.getElementById("result").style.display = "none";
+  document.getElementById("btn").textContent = "Valider l'exercice";
+  build();
+  refresh();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+document.getElementById("btn").addEventListener("click", validate);
+document.getElementById("again").addEventListener("click", reset);
+build();
+refresh();
+</script>
+</body>
+</html>
